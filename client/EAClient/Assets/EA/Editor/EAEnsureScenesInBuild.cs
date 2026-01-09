@@ -1,57 +1,56 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
 using System.Linq;
-using EA.Scenes;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 
-namespace EA.Editor
+[InitializeOnLoad]
+internal static class EAEnsureScenesInBuild
 {
-    /// <summary>
-    /// Ensures required EA scenes are present in Build Settings so headless runs and tests
-    /// can load scenes by name without manual editor configuration.
-    /// </summary>
-    [InitializeOnLoad]
-    public static class EAEnsureScenesInBuild
+    // Keep this explicit to avoid cross-assembly coupling.
+    private static readonly string[] RequiredScenePaths =
     {
-        static EAEnsureScenesInBuild()
+        "Assets/EA/Scenes/Bootstrap.unity",
+        "Assets/EA/Scenes/Login.unity",
+        "Assets/EA/Scenes/CharacterSelect.unity",
+        "Assets/EA/Scenes/HavenHub.unity",
+    };
+
+    static EAEnsureScenesInBuild()
+    {
+        // Delay to ensure AssetDatabase is ready in both editor + batchmode.
+        EditorApplication.delayCall += Ensure;
+    }
+
+    private static void Ensure()
+    {
+        var existing = (EditorBuildSettings.scenes ?? new EditorBuildSettingsScene[0]).ToList();
+        bool changed = false;
+        var added = new List<string>();
+
+        foreach (var path in RequiredScenePaths)
         {
-            Ensure();
+            // Only add if the scene asset actually exists (prevents "missing scene" noise).
+            var sceneAsset = AssetDatabase.LoadAssetAtPath<SceneAsset>(path);
+            if (sceneAsset == null)
+                continue;
+
+            if (existing.Any(s => s != null && s.path == path))
+                continue;
+
+            existing.Add(new EditorBuildSettingsScene(path, true));
+            added.Add(System.IO.Path.GetFileNameWithoutExtension(path));
+            changed = true;
         }
 
-        private static void Ensure()
+        if (changed)
         {
-            var existing = (EditorBuildSettings.scenes ?? new EditorBuildSettingsScene[0]).ToList();
-            var added = new List<string>();
-            var changed = false;
-
-            foreach (var sceneName in EAScenes.All)
-            {
-                var path = $"Assets/EA/Scenes/{sceneName}.unity";
-
-                // Only add if the scene asset actually exists (prevents "missing scene" noise).
-                var sceneAsset = AssetDatabase.LoadAssetAtPath<SceneAsset>(path);
-                if (sceneAsset == null)
-                    continue;
-
-                if (existing.Any(s => s != null && s.path == path))
-                    continue;
-
-                existing.Add(new EditorBuildSettingsScene(path, true));
-                added.Add(sceneName);
-                changed = true;
-            }
-
-            if (changed)
-            {
-                EditorBuildSettings.scenes = existing.ToArray();
-                Debug.Log("[EA] EAEnsureScenesInBuild: updated Build Settings (added: {string.Join(", ", added)})");
-            }
-            else if (Application.isBatchMode)
-            {
-                Debug.Log("[EA] EAEnsureScenesInBuild: verified Build Settings (no changes needed)");
-            }
+            EditorBuildSettings.scenes = existing.ToArray();
+            Debug.Log($"[EA] EAEnsureScenesInBuild: updated Build Settings (added: {string.Join(", ", added)})");
+        }
+        else if (Application.isBatchMode)
+        {
+            Debug.Log("[EA] EAEnsureScenesInBuild: verified Build Settings (no changes needed)");
         }
     }
 }
