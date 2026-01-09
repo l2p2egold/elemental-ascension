@@ -12,6 +12,11 @@ public static class EAEnsureScenesInBuildRunner
     {
         Debug.Log("[EA] EAEnsureScenesInBuildRunner: starting");
 
+        // Ensure config + scene wiring are present (idempotent)
+        EAClientConfigEnsurer.Ensure();
+        EALoginSceneWiringEnsurer.Ensure();
+
+
         // We avoid hard-coding namespaces by using reflection.
         var t = AppDomain.CurrentDomain
             .GetAssemblies()
