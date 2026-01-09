@@ -43,3 +43,7 @@ tools/*.log
 
 # Local setup logs
 client/*.log
+
+# Unity Test Framework artifacts
+tools/testresults_*.xml
+tools/unity_*tests.log
