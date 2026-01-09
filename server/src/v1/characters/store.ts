@@ -1,40 +1,20 @@
 import path from 'node:path';
-import crypto from 'node:crypto';
-import { JsonDb } from '../../storage/jsondb';
-import type { EACharacter, CharacterId, CreateCharacterRequest } from './types';
+import { randomBytes } from 'node:crypto';
+import { JsonDb } from '../../storage/jsondb.js';
+import type { CharacterId, CreateCharacterRequest, EACharacter } from './types.js';
 
-type DbShape = {
+type CharactersDb = {
   characters: EACharacter[];
-  selectedByDevice: Record<string, CharacterId | undefined>;
+  selectedByDevice: Record<string, CharacterId>;
 };
 
-function nowIso() {
-  return new Date().toISOString();
-}
-
-function makeId(): string {
-  // short, URL-safe enough for now
-  return crypto.randomBytes(12).toString('hex');
-}
-
-function sanitizeName(name: string): string {
-  return name.trim().replace(/\s+/g, ' ');
-}
-
-function validateName(name: string): string | null {
-  // Conservative: letters, numbers, spaces, underscore, hyphen.
-  // Adjust later for diacritics if desired.
-  if (name.length < 3 || name.length > 20) return 'Name must be 3–20 characters.';
-  if (!/^[A-Za-z0-9 _-]+$/.test(name)) return 'Name contains invalid characters.';
-  return null;
-}
-
 export class CharacterStore {
-  private readonly db: JsonDb<DbShape>;
+  private readonly db: JsonDb<CharactersDb>;
 
   constructor(dataDir: string) {
     const filePath = path.join(dataDir, 'characters.json');
-    this.db = new JsonDb<DbShape>(filePath, { characters: [], selectedByDevice: {} });
+    const defaultValue: CharactersDb = { characters: [], selectedByDevice: {} };
+    this.db = new JsonDb<CharactersDb>(filePath, defaultValue);
   }
 
   list(deviceId: string): { characters: EACharacter[]; selectedId?: CharacterId } {
@@ -44,42 +24,39 @@ export class CharacterStore {
     return { characters, selectedId };
   }
 
-  create(
-    deviceId: string,
-    req: CreateCharacterRequest,
-  ): { character?: EACharacter; error?: string } {
+  create(deviceId: string, req: CreateCharacterRequest): EACharacter {
     const d = this.db.read();
 
-    const name = sanitizeName(req.name ?? '');
-    const err = validateName(name);
-    if (err) return { error: err };
+    const name = String(req.name ?? '').trim();
+    if (!name) throw new Error('name required');
 
-    // Unique per device (case-insensitive)
     const exists = d.characters.some(
       (c) => c.deviceId === deviceId && c.name.toLowerCase() === name.toLowerCase(),
     );
-    if (exists) return { error: 'A character with that name already exists for this device.' };
+    if (exists) {
+      const n = randomBytes(2).toString('hex');
+      req.name = `${name}-${n}`;
+    }
 
     const character: EACharacter = {
-      id: makeId(),
+      id: randomBytes(12).toString('hex'),
       deviceId,
-      name,
-      raceId: req.raceId ?? 'human',
-      classId: req.classId ?? 'novice',
-      elementId: req.elementId ?? 'neutral',
+      name: String(req.name ?? '').trim(),
+      raceId: req.raceId,
+      classId: req.classId,
+      elementId: req.elementId,
       level: 1,
-      createdAt: nowIso(),
+      createdAt: new Date().toISOString(),
     };
 
     d.characters.push(character);
 
-    // Auto-select first character
     if (!d.selectedByDevice[deviceId]) {
       d.selectedByDevice[deviceId] = character.id;
     }
 
     this.db.write(d);
-    return { character };
+    return character;
   }
 
   select(deviceId: string, id: CharacterId): boolean {
