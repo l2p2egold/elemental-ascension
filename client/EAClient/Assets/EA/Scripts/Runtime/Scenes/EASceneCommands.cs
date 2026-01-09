@@ -1,16 +1,23 @@
-using UnityEngine;
+using UnityEngine.SceneManagement;
 
-namespace EA.Runtime.Scenes
+namespace EA.Scenes
 {
     /// <summary>
-    /// Scene navigation entrypoints intended for UI Button OnClick() wiring.
-    /// Does not require scene asset edits today; can be added later where needed.
+    /// Lightweight command representation for scene transitions.
+    /// (Day0005 baseline: keep it minimal; expand later for stacks, additive, payloads, etc.)
     /// </summary>
-    public sealed class EASceneCommands : MonoBehaviour
+    public readonly struct EASceneCommand
     {
-        public void ToLogin() => EASceneRouter.LoadImmediate(EAScenes.Login);
-        public void ToCharacterSelect() => EASceneRouter.LoadImmediate(EAScenes.CharacterSelect);
-        public void ToHavenHub() => EASceneRouter.LoadImmediate(EAScenes.HavenHub);
-        public void ToBootstrap() => EASceneRouter.LoadImmediate(EAScenes.Bootstrap);
+        public readonly string SceneName;
+        public readonly LoadSceneMode Mode;
+
+        public EASceneCommand(string sceneName, LoadSceneMode mode = LoadSceneMode.Single)
+        {
+            SceneName = sceneName;
+            Mode = mode;
+        }
+
+        public static EASceneCommand Single(string sceneName) => new(sceneName, LoadSceneMode.Single);
+        public static EASceneCommand Additive(string sceneName) => new(sceneName, LoadSceneMode.Additive);
     }
 }

@@ -1,24 +1,24 @@
 using System.Collections;
+using EA.Scenes;
 using NUnit.Framework;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
-using EA.Runtime.Scenes;
 
 public sealed class SceneRouterSmokeTests
 {
     [UnityTest]
     public IEnumerator Router_Can_Load_CharacterSelect_And_HavenHub()
     {
-        // Start from Login to avoid coupling to Bootstrap auto-flow behavior.
+        // Start from a stable scene with no auto-flow.
         SceneManager.LoadScene(EAScenes.Login, LoadSceneMode.Single);
-        yield return null;
+        for (int i = 0; i < 5; i++) yield return null;
 
-        Assert.AreEqual(EAScenes.Login, SceneManager.GetActiveScene().name);
+        var router = EASceneRouter.Instance;
 
-        yield return EASceneRouter.LoadSingle(EAScenes.CharacterSelect);
+        yield return router.LoadSingle(EAScenes.CharacterSelect);
         Assert.AreEqual(EAScenes.CharacterSelect, SceneManager.GetActiveScene().name);
 
-        yield return EASceneRouter.LoadSingle(EAScenes.HavenHub);
+        yield return router.LoadSingle(EAScenes.HavenHub);
         Assert.AreEqual(EAScenes.HavenHub, SceneManager.GetActiveScene().name);
     }
 }

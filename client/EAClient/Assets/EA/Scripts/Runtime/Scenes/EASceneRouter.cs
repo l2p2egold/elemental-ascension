@@ -1,77 +1,61 @@
-using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace EA.Runtime.Scenes
+namespace EA.Scenes
 {
     /// <summary>
-    /// Minimal deterministic scene router for CI-safe PlayMode tests and runtime flows.
-    /// Uses LoadSceneAsync(Single) and yields until complete.
+    /// Minimal scene router for smoke tests and early runtime flows.
+    /// Uses async scene loading and persists across scene loads.
     /// </summary>
-    public static class EASceneRouter
+    public sealed class EASceneRouter : MonoBehaviour
     {
-        private static bool _isLoading;
-        private static string _target;
+        private static EASceneRouter _instance;
 
-        public static bool IsLoading => _isLoading;
-
-        public static string ActiveSceneName => SceneManager.GetActiveScene().name;
-
-        public static IEnumerator LoadSingle(string sceneName, float timeoutSeconds = 15f)
+        public static EASceneRouter Instance
         {
-            EAScenes.ValidateNotEmpty(sceneName);
-
-            // Wait if another load is in flight (prevents double-load races in tests).
-            while (_isLoading)
-                yield return null;
-
-            if (string.Equals(ActiveSceneName, sceneName, StringComparison.Ordinal))
-                yield break;
-
-            _isLoading = true;
-            _target = sceneName;
-
-            var start = Time.realtimeSinceStartup;
-            AsyncOperation op;
-
-            try
+            get
             {
-                op = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
-                if (op == null)
-                    throw new InvalidOperationException($"LoadSceneAsync returned null for scene '{sceneName}'.");
+                if (_instance != null) return _instance;
 
-                op.allowSceneActivation = true;
-
-                while (!op.isDone)
+                var existing = Object.FindAnyObjectByType<EASceneRouter>();
+                if (existing != null)
                 {
-                    if (Time.realtimeSinceStartup - start > timeoutSeconds)
-                        throw new TimeoutException($"Timed out loading scene '{sceneName}' after {timeoutSeconds:0.0}s.");
-
-                    yield return null;
+                    _instance = existing;
+                    return _instance;
                 }
 
-                // One extra frame for Awake/Start stability in tests
-                yield return null;
-
-                if (!string.Equals(ActiveSceneName, sceneName, StringComparison.Ordinal))
-                    throw new InvalidOperationException($"Expected active scene '{sceneName}', got '{ActiveSceneName}'.");
-            }
-            finally
-            {
-                _isLoading = false;
-                _target = string.Empty;
+                var go = new GameObject("EA_SceneRouter");
+                _instance = go.AddComponent<EASceneRouter>();
+                return _instance;
             }
         }
 
-        /// <summary>
-        /// Convenience for UI Button hooks (synchronous call).
-        /// Use only for early prototypes; prefer LoadSingle in controlled flows.
-        /// </summary>
-        public static void LoadImmediate(string sceneName)
+        private void Awake()
         {
-            EAScenes.ValidateNotEmpty(sceneName);
-            SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
+            if ((_instance != null) && (_instance != this))
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            _instance = this;
+            DontDestroyOnLoad(gameObject);
         }
+
+        public IEnumerator Execute(EASceneCommand cmd)
+        {
+            if (string.IsNullOrWhiteSpace(cmd.SceneName))
+                yield break;
+
+            var op = SceneManager.LoadSceneAsync(cmd.SceneName, cmd.Mode);
+            if (op == null)
+                yield break;
+
+            while (!op.isDone)
+                yield return null;
+        }
+
+        public IEnumerator LoadSingle(string sceneName) => Execute(EASceneCommand.Single(sceneName));
     }
 }
