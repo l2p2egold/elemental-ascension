@@ -32,6 +32,7 @@ echo
 # Compile/import/resolve packages (Unity compiles on startup in batchmode)
 "$UNITY" -batchmode -nographics -quit \
   -projectPath "$PROJECT" \
+  -executeMethod EAEnsureScenesInBuildRunner.Run \
   -logFile "$LOG" || true
 
 # Hard fail if we see C# compiler errors or compilation failure markers.
