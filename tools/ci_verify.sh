@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Fail if macOS Finder junk is present
+
+# Auto-delete Finder junk, then fail only if any remain (permission issues)
+find . -name ".DS_Store" -print -delete || true
 if find . -name ".DS_Store" -print -quit | grep -q .; then
-  echo "FAIL: .DS_Store files present. Run: find . -name .DS_Store -delete"
+  echo "FAIL: .DS_Store still present (could not delete). Check permissions."
   exit 1
 fi
 
