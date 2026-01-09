@@ -37,10 +37,54 @@ namespace EA.Runtime.Login
         private void Awake()
         {
             #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            UnityEngine.Debug.Log($"[EA_DEBUG_DUMP_PROBE] url={_url} timeout={_timeoutSeconds}");
+            try
+            {
+                var BF = global::System.Reflection.BindingFlags.Instance | global::System.Reflection.BindingFlags.Public | global::System.Reflection.BindingFlags.NonPublic;
+                var t = GetType();
+            
+                string url = null;
+                string timeout = null;
+            
+                var fUrl = t.GetField("_url", BF) ?? t.GetField("url", BF) ?? t.GetField("Url", BF);
+                if (fUrl != null)
+                {
+                    var v = fUrl.GetValue(this);
+                    if (v != null) url = v.ToString();
+                }
+                if (url == null)
+                {
+                    var pUrl = t.GetProperty("Url", BF) ?? t.GetProperty("url", BF);
+                    if (pUrl != null)
+                    {
+                        var v = pUrl.GetValue(this, null);
+                        if (v != null) url = v.ToString();
+                    }
+                }
+            
+                var fTo = t.GetField("_timeoutSeconds", BF) ?? t.GetField("timeoutSeconds", BF) ?? t.GetField("TimeoutSeconds", BF);
+                if (fTo != null)
+                {
+                    var v = fTo.GetValue(this);
+                    if (v != null) timeout = v.ToString();
+                }
+                if (timeout == null)
+                {
+                    var pTo = t.GetProperty("TimeoutSeconds", BF) ?? t.GetProperty("timeoutSeconds", BF);
+                    if (pTo != null)
+                    {
+                        var v = pTo.GetValue(this, null);
+                        if (v != null) timeout = v.ToString();
+                    }
+                }
+            
+                UnityEngine.Debug.Log($"[EA_DEBUG_DUMP_PROBE] url={url ?? "<null>"} timeout={timeout ?? "<null>"}");
+            }
+            catch (global::System.Exception e)
+            {
+                UnityEngine.Debug.Log($"[EA_DEBUG_DUMP_PROBE] failed: {e.GetType().Name}: {e.Message}");
+            }
             #endif
-
-            TryAutoWireUI();
+TryAutoWireUI();
             WireContinueButton();
             SetContinueInteractable(false);
             SetStatus("Checking server...");
