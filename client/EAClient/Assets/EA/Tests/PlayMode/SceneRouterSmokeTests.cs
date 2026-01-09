@@ -9,7 +9,6 @@ public sealed class SceneRouterSmokeTests
     [UnityTest]
     public IEnumerator Router_Can_Load_CharacterSelect_And_HavenHub()
     {
-        // Start from a stable scene with no auto-flow.
         SceneManager.LoadScene(EAScenes.Login, LoadSceneMode.Single);
         for (int i = 0; i < 5; i++) yield return null;
 

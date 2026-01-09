@@ -6,7 +6,6 @@ namespace EA.Scenes
 {
     /// <summary>
     /// Minimal scene router for smoke tests and early runtime flows.
-    /// Uses async scene loading and persists across scene loads.
     /// </summary>
     public sealed class EASceneRouter : MonoBehaviour
     {
