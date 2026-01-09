@@ -1,0 +1,18 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "node",
+  "package-name": "elemental-ascension",
+  "include-v-in-tag": true,
+  "pull-request-title-pattern": "chore(ci): release${scope} ${version}",
+  "changelog-sections": [
+    { "type": "feat", "section": "Features" },
+    { "type": "fix", "section": "Bug Fixes" },
+    { "type": "perf", "section": "Performance" },
+    { "type": "refactor", "section": "Refactors" },
+    { "type": "docs", "section": "Documentation" },
+    { "type": "chore", "section": "Chores" },
+    { "type": "ci", "section": "CI" },
+    { "type": "test", "section": "Tests" },
+    { "type": "build", "section": "Build System" }
+  ]
+}
