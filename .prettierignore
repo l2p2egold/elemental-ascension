@@ -1,0 +1,28 @@
+# Unity generated
+**/[Ll]ibrary/**
+**/[Tt]emp/**
+**/[Oo]bj/**
+**/[Bb]uild/**
+**/[Bb]uilds/**
+**/[Ll]ogs/**
+**/[Uu]ser[Ss]ettings/**
+
+# Unity assets (do not prettier-format)
+**/*.meta
+**/*.unity
+**/*.prefab
+**/*.asset
+**/*.controller
+**/*.anim
+**/*.mat
+**/*.physicMaterial
+**/*.overrideController
+**/*.playable
+**/*.renderTexture
+**/*.spriteatlas
+**/*.terrainlayer
+
+# Node
+**/node_modules/**
+**/dist/**
+**/.next/**

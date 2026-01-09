@@ -1,0 +1,23 @@
+#!/bin/sh
+set -e
+
+echo "[hooks] lint-staged..."
+npx --no -- lint-staged
+
+echo "[hooks] Unity meta integrity (staged)..."
+node tools/git/verify-unity-meta.js --staged
+
+if [ "${EA_HOOKS_RUN_GUID_CHECK}" = "1" ]; then
+  echo "[hooks] Unity meta GUID duplicate scan..."
+  node tools/git/verify-unity-guid-duplicates.js
+fi
+
+if [ "${EA_HOOKS_RUN_TESTS}" = "1" ]; then
+  echo "[hooks] Running server tests for changed server files..."
+  node tools/git/run-server-tests.js --changed
+
+  echo "[hooks] Running Unity EditMode tests if C# changed..."
+  node tools/git/run-unity-tests.js --editmode --changed
+else
+  echo "[hooks] Tests skipped (set EA_HOOKS_RUN_TESTS=1 to enable)."
+fi

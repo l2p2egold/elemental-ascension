@@ -1,0 +1,28 @@
+{
+  "name": "elemental-ascension-tools",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "prepare": "husky install",
+    "lint": "npm run lint:server",
+    "lint:server": "npm --prefix server run lint",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check",
+    "csharp:format": "dotnet tool restore && dotnet tool run csharpier --write \"client/Assets/**/*.cs\"",
+    "csharp:check": "dotnet tool restore && dotnet tool run csharpier --check \"client/Assets/**/*.cs\"",
+    "test": "npm run test:server",
+    "test:server": "npm --prefix server test",
+    "hooks:meta": "node tools/git/verify-unity-meta.js --staged",
+    "hooks:guid": "node tools/git/verify-unity-guid-duplicates.js",
+    "hooks:unity-tests": "node tools/git/run-unity-tests.js --editmode --changed",
+    "hooks:server-tests": "node tools/git/run-server-tests.js --changed",
+    "commitlint": "commitlint --from=HEAD~1"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^19.5.0",
+    "@commitlint/config-conventional": "^19.5.0",
+    "husky": "^9.1.6",
+    "lint-staged": "^15.2.10",
+    "prettier": "^3.3.3"
+  }
+}
