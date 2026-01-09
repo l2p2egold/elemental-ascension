@@ -1,5 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
+
+# Fail if macOS Finder junk is present
+if find . -name ".DS_Store" -print -quit | grep -q .; then
+  echo "FAIL: .DS_Store files present. Run: find . -name .DS_Store -delete"
+  exit 1
+fi
+
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
