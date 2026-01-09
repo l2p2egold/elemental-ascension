@@ -15,8 +15,8 @@ public static class EAEnsureScenesInBuildRunner
         // Ensure config + scene wiring are present (idempotent)
         EAClientConfigEnsurer.Ensure();
         EALoginSceneWiringEnsurer.Ensure();
-
-
+        EACharacterSelectSceneWiringEnsurer.Ensure();
+        EAHavenHubSceneWiringEnsurer.Ensure();
         // We avoid hard-coding namespaces by using reflection.
         var t = AppDomain.CurrentDomain
             .GetAssemblies()
