@@ -1,0 +1,27 @@
+#!/usr/bin/env sh
+set -eu
+
+echo "[ci] repo=$(pwd)"
+echo "[ci] node=$(node -v 2>/dev/null || echo 'missing')"
+echo "[ci] npm=$(npm -v 2>/dev/null || echo 'missing')"
+
+echo "[ci] npm ci"
+npm ci
+
+echo "[ci] format check"
+npm run format:check
+
+if [ -f "server/package.json" ]; then
+  echo "[ci] server lint"
+  npm --prefix server run lint
+  echo "[ci] server tests"
+  npm --prefix server test
+else
+  echo "[ci] server/package.json not found; skipping server lint/tests"
+fi
+
+echo "[ci] unity meta/guid checks (best-effort)"
+node tools/git/verify-unity-meta.js --staged || true
+node tools/git/verify-unity-guid-duplicates.js || true
+
+echo "[ci] OK"
