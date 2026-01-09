@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+
+branch="$(git symbolic-ref --quiet --short HEAD 2>/dev/null || echo DETACHED)"
+remote="${1:-origin}"
+url="${2:-}"
+
+# Block pushing to main unless explicitly allowed
+if [ "$branch" = "main" ] || [ "$branch" = "master" ]; then
+  if [ "${EA_ALLOW_PUSH_MAIN:-0}" != "1" ]; then
+    echo "[pre-push] Blocked: direct push from '$branch' is disabled."
+    echo "[pre-push] Use a feature branch + PR."
+    echo "[pre-push] If you must push main (rare), run:"
+    echo "  EA_ALLOW_PUSH_MAIN=1 git push $remote HEAD:$branch"
+    exit 1
+  fi
+fi
+
+exit 0
