@@ -1,0 +1,19 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify repo structure (no Unity required)
+        shell: bash
+        run: |
+          bash --version
+          chmod +x tools/ci_verify.sh
+          tools/ci_verify.sh

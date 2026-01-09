@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PROJECT="${1:-$HOME/dev/elemental-ascension/client/EAClient}"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+
+UNITY="$(tools/unity_path.sh "$PROJECT")"
+LOG="$ROOT/tools/unity_compile.log"
+
+# Guard: Unity must not already be running on this project (prevents lock error).
+# Unity commonly creates Temp/UnityLockfile when open.
+LOCKFILE="$PROJECT/Temp/UnityLockfile"
+if [[ -f "$LOCKFILE" ]]; then
+  echo "FAIL: UnityLockfile exists; project appears open: $LOCKFILE" >&2
+  echo "Close Unity for this project, then rerun." >&2
+  exit 1
+fi
+
+# Best-effort process check (won't catch everything, but helps).
+if pgrep -fl "Unity.app/Contents/MacOS/Unity" >/dev/null 2>&1; then
+  echo "WARN: Unity process detected. If compile fails with 'another Unity instance', quit Unity and rerun." >&2
+fi
+
+rm -f "$LOG"
+
+echo "Unity: $UNITY"
+echo "Project: $PROJECT"
+echo "Log: $LOG"
+echo
+
+# Compile/import/resolve packages (Unity compiles on startup in batchmode)
+"$UNITY" -batchmode -nographics -quit \
+  -projectPath "$PROJECT" \
+  -logFile "$LOG" || true
+
+# Hard fail if we see C# compiler errors or compilation failure markers.
+if grep -E -n "error CS[0-9]+:|Compilation failed|Scripts have compiler errors" "$LOG" >/dev/null 2>&1; then
+  echo "FAIL: Unity compile errors detected."
+  echo "---- last 200 log lines ----"
+  tail -n 200 "$LOG"
+  exit 1
+fi
+
+# Also fail on a subset of fatal markers (avoid overly broad 'Exception' checks).
+if grep -E -n "Fatal Error!|Aborting batchmode due to fatal error" "$LOG" >/dev/null 2>&1; then
+  echo "FAIL: Unity fatal error detected."
+  echo "---- last 200 log lines ----"
+  tail -n 200 "$LOG"
+  exit 1
+fi
+
+echo "OK: Unity headless compile/import completed with no compiler errors."
+echo "---- last 80 log lines ----"
+tail -n 80 "$LOG"
