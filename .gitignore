@@ -1,30 +1,17 @@
-# =========================
-# OS / Editor
-# =========================
-.DS_Store
-Thumbs.db
-.idea/
-.vscode/
-*.swp
-
-# =========================
-# Unity
-# =========================
+# --- Unity ---
 [Ll]ibrary/
 [Tt]emp/
 [Oo]bj/
 [Bb]uild/
 [Bb]uilds/
 [Ll]ogs/
+[Uu]ser[Ss]ettings/
 [Mm]emoryCaptures/
-UserSettings/
+[Rr]ecordings/
 
-# Asset meta data should only be ignored when UNITY DOES NOT USE META FILES.
-# Keep meta files!
-# *.meta
-
-# JetBrains Rider / VS
-.vs/
+# Rider / VS / VSCode
+.idea/
+.vscode/
 *.csproj
 *.sln
 *.user
@@ -33,37 +20,20 @@ UserSettings/
 *.booproj
 *.svd
 
-# Unity Addressables / Cache
-/Assets/AddressableAssetsData/*/*.bin*
-/Assets/AddressableAssetsData/*/*.json*
-/Assets/AddressableAssetsData/*/*.hash
-/Assets/AddressableAssetsData/*/*.zip
-/Assets/AddressableAssetsData/*/*.tmp
-/Library/com.unity.addressables/
+# Unity auto-generated meta for ignored folders (keep metas for tracked assets only)
+**/[Ll]ibrary.meta
+**/[Tt]emp.meta
+**/[Oo]bj.meta
+**/[Bb]uild.meta
+**/[Bb]uilds.meta
+**/[Ll]ogs.meta
+**/[Uu]ser[Ss]ettings.meta
 
-# IL2CPP / Burst
-/BurstDebugInformation_DoNotShip/
-/Library/Bee/
-/Library/Il2cppBuildCache/
+# OS
+.DS_Store
+Thumbs.db
 
-# Crash reports
-sysinfo.txt
-
-# =========================
-# Node / Server
-# =========================
-node_modules/
-dist/
-coverage/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-.env
-.env.*
-!.env.example
-
-# =========================
-# Docker
-# =========================
-**/.docker-data/
+# Addressables build cache (if/when enabled)
+Assets/AddressableAssetsData/*/*.bin*
+Assets/AddressableAssetsData/*/*.hash
+Assets/AddressableAssetsData/*/*.json
