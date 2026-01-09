@@ -3,18 +3,40 @@ import { randomBytes } from 'node:crypto';
 import { JsonDb } from '../../storage/jsondb.js';
 import type { CharacterId, CreateCharacterRequest, EACharacter } from './types.js';
 
-type CharactersDb = {
+type DbShape = {
   characters: EACharacter[];
   selectedByDevice: Record<string, CharacterId>;
 };
 
+function isoNow(): string {
+  return new Date().toISOString();
+}
+
+function genId(): string {
+  // 24-hex chars, stable-ish like Mongo ObjectId length
+  return randomBytes(12).toString('hex');
+}
+
+function cleanId(v: unknown): string {
+  return String(v ?? '').trim();
+}
+
+function cleanName(v: unknown): string {
+  const s = String(v ?? '').trim();
+  return s.length > 0 ? s : 'Hero';
+}
+
+function cleanOr(v: unknown, fallback: string): string {
+  const s = String(v ?? '').trim();
+  return s.length > 0 ? s : fallback;
+}
+
 export class CharacterStore {
-  private readonly db: JsonDb<CharactersDb>;
+  private readonly db: JsonDb<DbShape>;
 
   constructor(dataDir: string) {
-    const filePath = path.join(dataDir, 'characters.json');
-    const defaultValue: CharactersDb = { characters: [], selectedByDevice: {} };
-    this.db = new JsonDb<CharactersDb>(filePath, defaultValue);
+    const file = path.join(dataDir, 'characters.json');
+    this.db = new JsonDb<DbShape>(file, { characters: [], selectedByDevice: {} });
   }
 
   list(deviceId: string): { characters: EACharacter[]; selectedId?: CharacterId } {
@@ -27,33 +49,29 @@ export class CharacterStore {
   create(deviceId: string, req: CreateCharacterRequest): EACharacter {
     const d = this.db.read();
 
-    const name = String(req.name ?? '').trim();
-    if (!name) throw new Error('name required');
+    const id = genId();
+    const baseName = cleanName(req.name);
 
-    const exists = d.characters.some(
-      (c) => c.deviceId === deviceId && c.name.toLowerCase() === name.toLowerCase(),
+    // keep names usable even if user spams the same name
+    const existing = new Set(
+      d.characters.filter((c) => c.deviceId === deviceId).map((c) => c.name),
     );
-
-    // If duplicate name on same device, auto-suffix.
-    if (exists) {
-      const n = randomBytes(2).toString('hex');
-      req.name = `${name}-${n}`;
-    }
+    const finalName = existing.has(baseName) ? `${baseName}-${id.slice(0, 4)}` : baseName;
 
     const character: EACharacter = {
-      id: randomBytes(12).toString('hex'),
+      id,
       deviceId,
-      name: String(req.name ?? '').trim(),
-      raceId: req.raceId ?? 'human',
-      classId: req.classId ?? 'novice',
-      elementId: req.elementId ?? 'neutral',
+      name: finalName,
+      raceId: cleanOr(req.raceId, 'human'),
+      classId: cleanOr(req.classId, 'novice'),
+      elementId: cleanOr(req.elementId, 'neutral'),
       level: 1,
-      createdAt: new Date().toISOString(),
+      createdAt: isoNow(),
     };
 
     d.characters.push(character);
 
-    // Auto-select first character for this device
+    // auto-select first character for this device
     if (!d.selectedByDevice[deviceId]) {
       d.selectedByDevice[deviceId] = character.id;
     }
@@ -64,11 +82,39 @@ export class CharacterStore {
 
   select(deviceId: string, id: CharacterId): boolean {
     const d = this.db.read();
-    const owned = d.characters.some((c) => c.deviceId === deviceId && c.id === id);
+    const cid = cleanId(id);
+
+    const owned = d.characters.some((c) => c.deviceId === deviceId && c.id === cid);
     if (!owned) return false;
 
-    d.selectedByDevice[deviceId] = id;
+    d.selectedByDevice[deviceId] = cid;
     this.db.write(d);
     return true;
+  }
+
+  delete(deviceId: string, id: CharacterId): { deleted: boolean; selectedId?: CharacterId } {
+    const d = this.db.read();
+    const cid = cleanId(id);
+
+    const beforeLen = d.characters.length;
+    d.characters = d.characters.filter((c) => !(c.deviceId === deviceId && c.id === cid));
+    const deleted = d.characters.length !== beforeLen;
+
+    if (!deleted) {
+      return { deleted: false, selectedId: d.selectedByDevice[deviceId] };
+    }
+
+    // If we deleted the selected character, reselect first remaining (or clear).
+    if (d.selectedByDevice[deviceId] === cid) {
+      const remaining = d.characters.filter((c) => c.deviceId === deviceId);
+      if (remaining.length > 0) {
+        d.selectedByDevice[deviceId] = remaining[0].id;
+      } else {
+        delete d.selectedByDevice[deviceId];
+      }
+    }
+
+    this.db.write(d);
+    return { deleted: true, selectedId: d.selectedByDevice[deviceId] };
   }
 }

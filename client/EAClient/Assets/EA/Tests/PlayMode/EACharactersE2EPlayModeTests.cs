@@ -10,18 +10,6 @@ namespace EA.Tests.PlayMode
 {
     public class EACharactersE2EPlayModeTests
     {
-        private const string DeviceId = "e2e-dev-1";
-
-        private static string BaseUrl
-        {
-            get
-            {
-                var env = Environment.GetEnvironmentVariable("EA_API_URL");
-                if (!string.IsNullOrEmpty(env)) return env.TrimEnd('/');
-                return "http://127.0.0.1:8081";
-            }
-        }
-
         [Serializable]
         private class HealthResponse
         {
@@ -59,6 +47,15 @@ namespace EA.Tests.PlayMode
         }
 
         [Serializable]
+        private class CreateCharacterRequest
+        {
+            public string name;
+            public string raceId;
+            public string classId;
+            public string elementId;
+        }
+
+        [Serializable]
         private class CreateCharacterResponse
         {
             public bool ok;
@@ -74,104 +71,163 @@ namespace EA.Tests.PlayMode
             public ApiError error;
         }
 
-        [UnityTest]
-        public IEnumerator CharacterApi_E2E_ListCreateSelect_Works()
+        [Serializable]
+        private class DeleteCharacterResponse
         {
-            // 1) /health
-            {
-                var req = UnityWebRequest.Get($"{BaseUrl}/health");
-                yield return req.SendWebRequest();
-                Assert.AreEqual(UnityWebRequest.Result.Success, req.result, req.error);
+            public bool ok;
+            public string deletedId;
+            public string selectedId;
+            public ApiError error;
+        }
 
-                var txt = req.downloadHandler.text ?? "";
-                var parsed = JsonUtility.FromJson<HealthResponse>(txt);
-                Assert.IsNotNull(parsed);
-                Assert.IsTrue(parsed.ok, $"Health not ok: {txt}");
+        private static string GetEnv(string key, string fallback)
+        {
+            var v = Environment.GetEnvironmentVariable(key);
+            return string.IsNullOrWhiteSpace(v) ? fallback : v.Trim();
+        }
+
+        private static string BaseUrl()
+        {
+            return GetEnv("EA_API_URL", "http://127.0.0.1:8081");
+        }
+
+        private static IEnumerator Send(UnityWebRequest req, Action<string> onText)
+        {
+            req.downloadHandler = new DownloadHandlerBuffer();
+            yield return req.SendWebRequest();
+
+            var txt = req.downloadHandler != null ? req.downloadHandler.text : "";
+            onText?.Invoke(txt);
+
+            Assert.IsTrue(req.result == UnityWebRequest.Result.Success,
+                $"HTTP failed: {req.method} {req.url}\nresult={req.result}\ncode={req.responseCode}\nbody={txt}");
+        }
+
+        private static IEnumerator GetJson<T>(string url, string deviceId, Action<T, string> onDone) where T : class
+        {
+            using (var req = UnityWebRequest.Get(url))
+            {
+                req.SetRequestHeader("x-ea-device-id", deviceId);
+                string txt = null;
+                yield return Send(req, t => txt = t);
+                var obj = JsonUtility.FromJson<T>(txt);
+                onDone(obj, txt);
             }
+        }
 
-            // 2) list initial
-            ListCharactersResponse before;
+        private static IEnumerator PostJson<T>(string url, string deviceId, string bodyJson, Action<T, string> onDone) where T : class
+        {
+            using (var req = new UnityWebRequest(url, "POST"))
             {
-                var req = UnityWebRequest.Get($"{BaseUrl}/v1/characters");
-                req.SetRequestHeader("x-ea-device-id", DeviceId);
-                yield return req.SendWebRequest();
-                Assert.AreEqual(UnityWebRequest.Result.Success, req.result, req.error);
-
-                var txt = req.downloadHandler.text ?? "";
-                before = JsonUtility.FromJson<ListCharactersResponse>(txt);
-                Assert.IsNotNull(before);
-                Assert.IsTrue(before.ok, $"List not ok: {txt}");
-            }
-
-            // 3) create new (unique name)
-            string newId;
-            string newName = $"E2E-{Guid.NewGuid().ToString("N").Substring(0, 6)}";
-            {
-                var body = $"{{\"name\":\"{newName}\",\"raceId\":\"human\",\"classId\":\"novice\",\"elementId\":\"neutral\"}}";
-                var bytes = Encoding.UTF8.GetBytes(body);
-
-                var req = new UnityWebRequest($"{BaseUrl}/v1/characters", "POST");
+                var bytes = Encoding.UTF8.GetBytes(bodyJson);
                 req.uploadHandler = new UploadHandlerRaw(bytes);
                 req.downloadHandler = new DownloadHandlerBuffer();
                 req.SetRequestHeader("content-type", "application/json");
-                req.SetRequestHeader("x-ea-device-id", DeviceId);
+                req.SetRequestHeader("x-ea-device-id", deviceId);
 
-                yield return req.SendWebRequest();
-                Assert.AreEqual(UnityWebRequest.Result.Success, req.result, req.error);
-
-                var txt = req.downloadHandler.text ?? "";
-                var created = JsonUtility.FromJson<CreateCharacterResponse>(txt);
-                Assert.IsNotNull(created);
-                Assert.IsTrue(created.ok, $"Create not ok: {txt}");
-                Assert.IsNotNull(created.character);
-                Assert.IsFalse(string.IsNullOrEmpty(created.character.id));
-                newId = created.character.id;
+                string txt = null;
+                yield return Send(req, t => txt = t);
+                var obj = JsonUtility.FromJson<T>(txt);
+                onDone(obj, txt);
             }
+        }
 
-            // 4) select the newly created
+        private static IEnumerator DeleteJson<T>(string url, string deviceId, Action<T, string> onDone) where T : class
+        {
+            using (var req = UnityWebRequest.Delete(url))
             {
-                var req = new UnityWebRequest($"{BaseUrl}/v1/characters/{newId}/select", "POST");
-                req.uploadHandler = new UploadHandlerRaw(Array.Empty<byte>());
                 req.downloadHandler = new DownloadHandlerBuffer();
-                req.SetRequestHeader("x-ea-device-id", DeviceId);
+                req.SetRequestHeader("x-ea-device-id", deviceId);
 
-                yield return req.SendWebRequest();
-                Assert.AreEqual(UnityWebRequest.Result.Success, req.result, req.error);
+                string txt = null;
+                yield return Send(req, t => txt = t);
+                var obj = JsonUtility.FromJson<T>(txt);
+                onDone(obj, txt);
+            }
+        }
 
-                var txt = req.downloadHandler.text ?? "";
-                var sel = JsonUtility.FromJson<SelectCharacterResponse>(txt);
-                Assert.IsNotNull(sel);
-                Assert.IsTrue(sel.ok, $"Select not ok: {txt}");
-                Assert.AreEqual(newId, sel.selectedId);
+        [UnityTest]
+        public IEnumerator CharacterApi_E2E_List_Create_Select_Delete()
+        {
+            var baseUrl = BaseUrl().TrimEnd('/');
+            var deviceId = "e2e-" + Guid.NewGuid().ToString("N").Substring(0, 8);
+
+            // 1) health
+            {
+                string txt = null;
+                using (var req = UnityWebRequest.Get(baseUrl + "/health"))
+                {
+                    yield return Send(req, t => txt = t);
+                    var h = JsonUtility.FromJson<HealthResponse>(txt);
+                    Assert.IsNotNull(h);
+                    Assert.IsTrue(h.ok, $"Health not ok: {txt}");
+                }
             }
 
-            // 5) list again and verify selectedId + presence
+            // 2) list (should be ok)
+            ListCharactersResponse list0 = null;
+            yield return GetJson(baseUrl + "/v1/characters", deviceId, (r, txt) =>
             {
-                var req = UnityWebRequest.Get($"{BaseUrl}/v1/characters");
-                req.SetRequestHeader("x-ea-device-id", DeviceId);
-                yield return req.SendWebRequest();
-                Assert.AreEqual(UnityWebRequest.Result.Success, req.result, req.error);
+                list0 = r;
+                Assert.IsNotNull(r, $"List parse failed: {txt}");
+                Assert.IsTrue(r.ok, $"List not ok: {txt}");
+            });
 
-                var txt = req.downloadHandler.text ?? "";
-                var after = JsonUtility.FromJson<ListCharactersResponse>(txt);
-                Assert.IsNotNull(after);
-                Assert.IsTrue(after.ok, $"List after not ok: {txt}");
-                Assert.AreEqual(newId, after.selectedId);
+            // 3) create
+            var newName = "E2E-" + Guid.NewGuid().ToString("N").Substring(0, 6);
+            CreateCharacterResponse created = null;
+            var createReq = new CreateCharacterRequest { name = newName, raceId = "human", classId = "novice", elementId = "neutral" };
+            var createJson = JsonUtility.ToJson(createReq);
+
+            yield return PostJson(baseUrl + "/v1/characters", deviceId, createJson, (r, txt) =>
+            {
+                created = r;
+                Assert.IsNotNull(r, $"Create parse failed: {txt}");
+                Assert.IsTrue(r.ok, $"Create not ok: {txt}");
+                Assert.IsNotNull(r.character, $"Create missing character: {txt}");
+                Assert.IsFalse(string.IsNullOrWhiteSpace(r.character.id), $"Create missing id: {txt}");
+            });
+
+            var id = created.character.id;
+
+            // 4) select
+            SelectCharacterResponse sel = null;
+            yield return PostJson(baseUrl + "/v1/characters/" + id + "/select", deviceId, "{}", (r, txt) =>
+            {
+                sel = r;
+                Assert.IsNotNull(r, $"Select parse failed: {txt}");
+                Assert.IsTrue(r.ok, $"Select not ok: {txt}");
+                Assert.AreEqual(id, r.selectedId, $"Select mismatch: {txt}");
+            });
+
+            // 5) delete
+            DeleteCharacterResponse del = null;
+            yield return DeleteJson(baseUrl + "/v1/characters/" + id, deviceId, (r, txt) =>
+            {
+                del = r;
+                Assert.IsNotNull(r, $"Delete parse failed: {txt}");
+                Assert.IsTrue(r.ok, $"Delete not ok: {txt}");
+                Assert.AreEqual(id, r.deletedId, $"Delete mismatch: {txt}");
+            });
+
+            // 6) list after delete -> ensure character is gone
+            ListCharactersResponse list1 = null;
+            yield return GetJson(baseUrl + "/v1/characters", deviceId, (r, txt) =>
+            {
+                list1 = r;
+                Assert.IsNotNull(r, $"List-after parse failed: {txt}");
+                Assert.IsTrue(r.ok, $"List-after not ok: {txt}");
 
                 bool found = false;
-                if (after.characters != null)
+                if (r.characters != null)
                 {
-                    foreach (var c in after.characters)
+                    foreach (var c in r.characters)
                     {
-                        if (c != null && c.id == newId && c.name == newName)
-                        {
-                            found = true;
-                            break;
-                        }
+                        if (c != null && c.id == id) { found = true; break; }
                     }
                 }
-                Assert.IsTrue(found, "Created character not found in list.");
-            }
+                Assert.IsFalse(found, "Deleted character still present in list.");
+            });
         }
     }
 }
