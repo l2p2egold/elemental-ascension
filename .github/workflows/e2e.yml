@@ -1,0 +1,38 @@
+name: e2e
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run E2E
+        shell: bash
+        run: |
+          set -euo pipefail
+          PORT=$((18081 + (RANDOM % 1000)))
+          echo "Using PORT=$PORT"
+          PORT="$PORT" ./tools/e2e/run_e2e.sh
+
+      - name: Upload Unity logs + results (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-logs-and-results
+          path: |
+            tools/unity_compile.log
+            tools/unity_playmode_tests.log
+            tools/testresults_playmode.xml
+          if-no-files-found: warn
