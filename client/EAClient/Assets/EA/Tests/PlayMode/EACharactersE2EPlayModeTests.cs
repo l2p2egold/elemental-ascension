@@ -164,9 +164,9 @@ namespace EA.Tests.PlayMode
                 }
             }
 
-            // 2) list (should be ok)
+            // 2) list
             ListCharactersResponse list0 = null;
-            yield return GetJson(baseUrl + "/v1/characters", deviceId, (r, txt) =>
+            yield return GetJson<ListCharactersResponse>(baseUrl + "/v1/characters", deviceId, (r, txt) =>
             {
                 list0 = r;
                 Assert.IsNotNull(r, $"List parse failed: {txt}");
@@ -179,7 +179,7 @@ namespace EA.Tests.PlayMode
             var createReq = new CreateCharacterRequest { name = newName, raceId = "human", classId = "novice", elementId = "neutral" };
             var createJson = JsonUtility.ToJson(createReq);
 
-            yield return PostJson(baseUrl + "/v1/characters", deviceId, createJson, (r, txt) =>
+            yield return PostJson<CreateCharacterResponse>(baseUrl + "/v1/characters", deviceId, createJson, (r, txt) =>
             {
                 created = r;
                 Assert.IsNotNull(r, $"Create parse failed: {txt}");
@@ -192,7 +192,7 @@ namespace EA.Tests.PlayMode
 
             // 4) select
             SelectCharacterResponse sel = null;
-            yield return PostJson(baseUrl + "/v1/characters/" + id + "/select", deviceId, "{}", (r, txt) =>
+            yield return PostJson<SelectCharacterResponse>(baseUrl + "/v1/characters/" + id + "/select", deviceId, "{}", (r, txt) =>
             {
                 sel = r;
                 Assert.IsNotNull(r, $"Select parse failed: {txt}");
@@ -202,7 +202,7 @@ namespace EA.Tests.PlayMode
 
             // 5) delete
             DeleteCharacterResponse del = null;
-            yield return DeleteJson(baseUrl + "/v1/characters/" + id, deviceId, (r, txt) =>
+            yield return DeleteJson<DeleteCharacterResponse>(baseUrl + "/v1/characters/" + id, deviceId, (r, txt) =>
             {
                 del = r;
                 Assert.IsNotNull(r, $"Delete parse failed: {txt}");
@@ -212,7 +212,7 @@ namespace EA.Tests.PlayMode
 
             // 6) list after delete -> ensure character is gone
             ListCharactersResponse list1 = null;
-            yield return GetJson(baseUrl + "/v1/characters", deviceId, (r, txt) =>
+            yield return GetJson<ListCharactersResponse>(baseUrl + "/v1/characters", deviceId, (r, txt) =>
             {
                 list1 = r;
                 Assert.IsNotNull(r, $"List-after parse failed: {txt}");
