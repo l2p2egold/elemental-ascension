@@ -46,7 +46,11 @@ namespace EA.Editor
             if (changed)
             {
                 EditorBuildSettings.scenes = existing.ToArray();
-                Debug.Log($"[EA] EAEnsureScenesInBuild: updated Build Settings (added: {string.Join(", ", added)})");
+                Debug.Log("[EA] EAEnsureScenesInBuild: updated Build Settings (added: {string.Join(", ", added)})");
+            }
+            else if (Application.isBatchMode)
+            {
+                Debug.Log("[EA] EAEnsureScenesInBuild: verified Build Settings (no changes needed)");
             }
         }
     }
