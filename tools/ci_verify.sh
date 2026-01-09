@@ -38,60 +38,63 @@ done
 echo
 
 echo "== Build Settings order (0..3) =="
-# Ensure exactly these four paths appear, in order.
-EXPECTED=(
-  "Assets/EA/Scenes/Bootstrap.unity"
-  "Assets/EA/Scenes/Login.unity"
-  "Assets/EA/Scenes/CharacterSelect.unity"
-  "Assets/EA/Scenes/HavenHub.unity"
-)
 
-# Extract all build settings scene paths (order preserved)
-mapfile -t SEEN < <(grep -E '^\s*path:\s' "$BUILDSET" | sed -E 's/^\s*path:\s*//')
-
-# Find first occurrence indexes for each expected scene in SEEN
-idx() {
-  local target="$1"
-  for i in "${!SEEN[@]}"; do
-    [[ "${SEEN[$i]}" == "$target" ]] && { echo "$i"; return 0; }
-  done
-  echo "-1"
+line_for_path() {
+  # Returns first line number where "path: <value>" appears, or empty.
+  local p="$1"
+  grep -n "path: $p" "$BUILDSET" 2>/dev/null | head -n 1 | cut -d: -f1
 }
 
-i0="$(idx "${EXPECTED[0]}")"
-i1="$(idx "${EXPECTED[1]}")"
-i2="$(idx "${EXPECTED[2]}")"
-i3="$(idx "${EXPECTED[3]}")"
+P0="Assets/EA/Scenes/Bootstrap.unity"
+P1="Assets/EA/Scenes/Login.unity"
+P2="Assets/EA/Scenes/CharacterSelect.unity"
+P3="Assets/EA/Scenes/HavenHub.unity"
 
-[[ "$i0" -ge 0 ]] || fail "BuildSettings missing: ${EXPECTED[0]}"
-[[ "$i1" -ge 0 ]] || fail "BuildSettings missing: ${EXPECTED[1]}"
-[[ "$i2" -ge 0 ]] || fail "BuildSettings missing: ${EXPECTED[2]}"
-[[ "$i3" -ge 0 ]] || fail "BuildSettings missing: ${EXPECTED[3]}"
+i0="$(line_for_path "$P0")"
+i1="$(line_for_path "$P1")"
+i2="$(line_for_path "$P2")"
+i3="$(line_for_path "$P3")"
 
-# Ensure order increases
-if ! ([[ "$i0" -lt "$i1" ]] && [[ "$i1" -lt "$i2" ]] && [[ "$i2" -lt "$i3" ]]); then
+[[ -n "${i0:-}" ]] || fail "BuildSettings missing: $P0"
+[[ -n "${i1:-}" ]] || fail "BuildSettings missing: $P1"
+[[ -n "${i2:-}" ]] || fail "BuildSettings missing: $P2"
+[[ -n "${i3:-}" ]] || fail "BuildSettings missing: $P3"
+
+# Numeric order checks
+if ! ([ "$i0" -lt "$i1" ] && [ "$i1" -lt "$i2" ] && [ "$i2" -lt "$i3" ]); then
+  echo "Seen line numbers:"
+  echo "  $P0 => $i0"
+  echo "  $P1 => $i1"
+  echo "  $P2 => $i2"
+  echo "  $P3 => $i3"
   fail "BuildSettings scenes not in the required order 0..3"
 fi
 
 echo "OK: build settings include EA scenes in correct order"
+echo "  $P0 => line $i0"
+echo "  $P1 => line $i1"
+echo "  $P2 => line $i2"
+echo "  $P3 => line $i3"
 echo
 
 echo "== Bootstrapper wiring =="
 BS="$PROJECT/Assets/EA/Scripts/Runtime/Bootstrap/Bootstrapper.cs"
 BSC="$PROJECT/Assets/EA/Scenes/Bootstrap.unity"
+META="$PROJECT/Assets/EA/Scripts/Runtime/Bootstrap/Bootstrapper.cs.meta"
+
 [[ -f "$BS" ]] || fail "Missing Bootstrapper script: $BS"
 [[ -f "$BSC" ]] || fail "Missing Bootstrap scene: $BSC"
 
-# Best-effort checks (GUID-based wiring is what matters).
-GUID_LINE="$(grep -n "guid:" "$PROJECT/Assets/EA/Scripts/Runtime/Bootstrap/Bootstrapper.cs.meta" 2>/dev/null || true)"
-if [[ -z "$GUID_LINE" ]]; then
-  warn "Cannot read Bootstrapper.cs.meta GUID; scene wiring check may be partial."
-else
-  GUID="$(awk -F': ' '{print $2}' <<<"$GUID_LINE" | tr -d '\r')"
-  if ! grep -q "$GUID" "$BSC"; then
-    fail "Bootstrap scene does not reference Bootstrapper GUID: $GUID"
+if [[ -f "$META" ]]; then
+  GUID="$(awk -F': ' '/^guid:/{print $2}' "$META" | tr -d '\r')"
+  if [[ -n "${GUID:-}" ]]; then
+    grep -q "$GUID" "$BSC" || fail "Bootstrap scene does not reference Bootstrapper GUID: $GUID"
+    echo "OK: Bootstrap scene references Bootstrapper GUID"
+  else
+    warn "Could not parse GUID from: $META"
   fi
-  echo "OK: Bootstrap scene references Bootstrapper GUID"
+else
+  warn "Missing meta file for Bootstrapper; wiring check partial: $META"
 fi
 
 if grep -q "EA_Bootstrap" "$BSC"; then
