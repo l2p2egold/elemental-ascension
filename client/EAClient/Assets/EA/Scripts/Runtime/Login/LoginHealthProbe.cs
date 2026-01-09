@@ -5,8 +5,8 @@ using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using EA.Runtime.Config;
-using EA.Runtime.Net;
+using EA.Config;
+using EA.Net;
 
 namespace EA.Runtime.Login
 {
