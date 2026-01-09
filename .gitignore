@@ -40,3 +40,6 @@ Assets/AddressableAssetsData/*/*.json
 
 # Local tooling logs
 tools/*.log
+
+# Local setup logs
+client/*.log
