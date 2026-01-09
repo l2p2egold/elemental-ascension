@@ -1,20 +1,26 @@
 export type CharacterId = string;
 
+export type ApiError = {
+  code: string;
+  message: string;
+};
+
 export type EACharacter = {
   id: CharacterId;
   deviceId: string;
   name: string;
-  raceId: string; // keep string for now, move to enums later
-  classId: string; // idem
-  elementId: string; // idem (7-element system later)
-  level: number; // start 1
-  createdAt: string; // ISO
+  raceId: string;
+  classId: string;
+  elementId: string;
+  level: number;
+  createdAt: string;
 };
 
 export type ListCharactersResponse = {
-  ok: true;
+  ok: boolean;
   characters: EACharacter[];
   selectedId?: CharacterId;
+  error?: ApiError;
 };
 
 export type CreateCharacterRequest = {
@@ -25,19 +31,20 @@ export type CreateCharacterRequest = {
 };
 
 export type CreateCharacterResponse = {
-  ok: true;
-  character: EACharacter;
+  ok: boolean;
+  character?: EACharacter;
+  error?: ApiError;
 };
 
 export type SelectCharacterResponse = {
-  ok: true;
-  selectedId: CharacterId;
+  ok: boolean;
+  selectedId?: CharacterId;
+  error?: ApiError;
 };
 
-export type ErrorResponse = {
-  ok: false;
-  error: {
-    code: string;
-    message: string;
-  };
+export type DeleteCharacterResponse = {
+  ok: boolean;
+  deletedId?: CharacterId;
+  selectedId?: CharacterId;
+  error?: ApiError;
 };
