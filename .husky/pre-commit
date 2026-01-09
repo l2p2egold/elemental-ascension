@@ -1,8 +1,5 @@
-#!/bin/sh
-set -e
-
 echo "[hooks] lint-staged..."
-npx --no -- lint-staged
+npx lint-staged
 
 echo "[hooks] Unity meta integrity (staged)..."
 node tools/git/verify-unity-meta.js --staged

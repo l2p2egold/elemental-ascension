@@ -6,6 +6,7 @@ const { getRepoRoot, getStagedNameStatus } = require('./git-util');
 function main() {
   const args = new Set(process.argv.slice(2));
   const changedOnly = args.has('--changed');
+
   if (!changedOnly) {
     console.log('[server-tests] Expected --changed. Exiting (no-op).');
     process.exit(0);
@@ -20,9 +21,7 @@ function main() {
   }
 
   const entries = getStagedNameStatus();
-  const serverTouched = entries.some(
-    (e) => e.status !== 'D' && e.path && e.path.startsWith('server/'),
-  );
+  const serverTouched = entries.some((e) => e.status !== 'D' && e.path.startsWith('server/'));
 
   if (!serverTouched) {
     console.log('[server-tests] No staged changes in server/. Skipping.');
