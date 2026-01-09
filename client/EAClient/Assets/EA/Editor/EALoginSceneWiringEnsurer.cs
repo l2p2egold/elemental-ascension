@@ -145,7 +145,7 @@ public static class EALoginSceneWiringEnsurer
         rt.sizeDelta = new Vector2(600f, 40f);
 
         var text = go.AddComponent<Text>();
-        text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         text.fontSize = 18;
         text.alignment = TextAnchor.MiddleCenter;
         text.text = "Checking server...";
@@ -181,7 +181,7 @@ public static class EALoginSceneWiringEnsurer
         lrt.offsetMax = Vector2.zero;
 
         var label = labelGo.AddComponent<Text>();
-        label.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         label.fontSize = 18;
         label.alignment = TextAnchor.MiddleCenter;
         label.text = "Continue";
