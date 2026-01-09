@@ -1,6 +1,8 @@
 {
   "name": "EA.PlayModeTests",
-  "references": [],
+  "references": [
+    "Assembly-CSharp"
+  ],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

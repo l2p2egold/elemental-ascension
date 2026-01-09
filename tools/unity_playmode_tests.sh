@@ -28,10 +28,11 @@ if [ -f "$PROJECT/Temp/UnityLockfile" ] || [ -f "$PROJECT/Library/UnityLockfile"
   exit 1
 fi
 
-"$UNITY" -batchmode -nographics -quit \
+"$UNITY" -batchmode -nographics \
   -projectPath "$PROJECT" \
   -runTests -testPlatform playmode \
   -testResults "$RESULTS" \
+  -forgetProjectPath \
   -logFile "$LOG"
 
 echo
