@@ -1,9 +1,9 @@
 name: release-please
 
 on:
-  workflow_dispatch:
   push:
-    branches: [ "main" ]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -15,6 +15,5 @@ jobs:
     steps:
       - uses: googleapis/release-please-action@v4
         with:
-          release-type: node
-          package-name: elemental-ascension-tools
-          default-branch: main
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
