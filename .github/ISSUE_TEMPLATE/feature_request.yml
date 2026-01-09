@@ -1,0 +1,33 @@
+name: Feature Request
+description: Propose a change or addition.
+title: '[Feature]: '
+labels: ['enhancement']
+body:
+  - type: input
+    id: area
+    attributes:
+      label: Area
+      description: client / server / infra / tools / ci
+      placeholder: 'server'
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Motivation
+      description: What problem are we solving, and why now?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should be built/changed? Include acceptance criteria.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false

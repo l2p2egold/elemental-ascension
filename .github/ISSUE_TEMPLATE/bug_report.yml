@@ -1,0 +1,47 @@
+name: Bug Report
+description: Report a defect with reproduction steps.
+title: '[Bug]: '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Provide a minimal, reproducible report. Include logs/screenshots where relevant.
+  - type: input
+    id: area
+    attributes:
+      label: Area
+      description: client / server / infra / tools / ci
+      placeholder: 'client'
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction steps
+      description: Exact steps to reproduce the issue.
+      placeholder: |
+        1) ...
+        2) ...
+        3) ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / screenshots
+      description: Paste logs (trim to the relevant section) or attach screenshots.
+    validations:
+      required: false
