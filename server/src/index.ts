@@ -28,9 +28,10 @@ const server = app.listen(port, () => {
   console.log(`[ea-server] listening on :${port}`);
 });
 
-// Cleaner error if PORT is already in use.
-server.on('error', (err) => {
+// Cleaner error if PORT is already in use (TypeScript-safe).
+server.on('error', (err: unknown) => {
+  const code = (err as NodeJS.ErrnoException | undefined)?.code;
   // eslint-disable-next-line no-console
-  console.error(`[ea-server] listen error on :${port}`, err?.code ?? err);
+  console.error(`[ea-server] listen error on :${port}`, code ?? err);
   process.exit(1);
 });

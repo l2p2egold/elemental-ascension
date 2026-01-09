@@ -33,6 +33,8 @@ export class CharacterStore {
     const exists = d.characters.some(
       (c) => c.deviceId === deviceId && c.name.toLowerCase() === name.toLowerCase(),
     );
+
+    // If duplicate name on same device, auto-suffix.
     if (exists) {
       const n = randomBytes(2).toString('hex');
       req.name = `${name}-${n}`;
@@ -42,15 +44,16 @@ export class CharacterStore {
       id: randomBytes(12).toString('hex'),
       deviceId,
       name: String(req.name ?? '').trim(),
-      raceId: req.raceId,
-      classId: req.classId,
-      elementId: req.elementId,
+      raceId: req.raceId ?? 'human',
+      classId: req.classId ?? 'novice',
+      elementId: req.elementId ?? 'neutral',
       level: 1,
       createdAt: new Date().toISOString(),
     };
 
     d.characters.push(character);
 
+    // Auto-select first character for this device
     if (!d.selectedByDevice[deviceId]) {
       d.selectedByDevice[deviceId] = character.id;
     }
@@ -63,6 +66,7 @@ export class CharacterStore {
     const d = this.db.read();
     const owned = d.characters.some((c) => c.deviceId === deviceId && c.id === id);
     if (!owned) return false;
+
     d.selectedByDevice[deviceId] = id;
     this.db.write(d);
     return true;

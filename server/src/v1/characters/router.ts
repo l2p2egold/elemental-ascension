@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import express from 'express';
 import type { Request, Response } from 'express';
 import { CharacterStore } from './store.js';
 import type {
@@ -11,17 +11,16 @@ import type {
 
 function getDeviceId(req: Request): string | null {
   const v = req.header('x-ea-device-id');
-  const id = typeof v === 'string' ? v.trim() : '';
-  return id ? id : null;
+  return v ? String(v).trim() : null;
 }
 
-function err(res: Response, code: string, message: string, status = 400) {
+function err(res: Response, code: string, message: string, status = 400): Response {
   const payload: ErrorResponse = { ok: false, error: { code, message } };
   return res.status(status).json(payload);
 }
 
-export function createCharactersRouter(store: CharacterStore) {
-  const r = Router();
+export function createCharactersRouter(store: CharacterStore): express.Router {
+  const r = express.Router();
 
   // GET /v1/characters
   r.get('/', (req, res) => {
