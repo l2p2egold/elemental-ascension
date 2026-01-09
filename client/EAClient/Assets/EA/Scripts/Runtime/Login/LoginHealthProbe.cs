@@ -3,95 +3,221 @@ using System.Collections;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.Networking;
-using EA.Net;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using EA.Runtime.Config;
+using EA.Runtime.Net;
 
-namespace EA.Login
+namespace EA.Runtime.Login
 {
     public sealed class LoginHealthProbe : MonoBehaviour
     {
-        [Header("Behavior")]
-        [SerializeField] private bool runOnStart = true;
-        [SerializeField] private float initialDelaySeconds = 0.25f;
-        [SerializeField] private float retrySeconds = 2.0f;
-
         [Header("UI (optional)")]
-        [Tooltip("Assign any Text component (UnityEngine.UI.Text or TMPro.TMP_Text). Reflection is used to set .text.")]
-        [SerializeField] private Component statusText;
+        [Tooltip("Assign TextMeshProUGUI/TMP_Text or UnityEngine.UI.Text. If empty, we auto-find by name.")]
+        public UnityEngine.Object statusText;
 
-        private Coroutine _co;
+        [Tooltip("Assign a UnityEngine.UI.Button (UGUI). If empty, we auto-find by name.")]
+        public UnityEngine.Object continueButton;
 
-        private void Start()
+        [Header("Behavior")]
+        [Min(0.2f)]
+        public float pollIntervalSeconds = 1.0f;
+
+        [Tooltip("If true, automatically load nextSceneName as soon as /health is OK.")]
+        public bool autoAdvanceWhenHealthy = false;
+
+        [Tooltip("Scene name to load when Continue is pressed (or auto-advance triggers).")]
+        public string nextSceneName = "CharacterSelect";
+
+        private bool _healthy;
+        private bool _wired;
+        private bool _transitioned;
+        private Button _uguiButton;
+
+        private void Awake()
         {
-            if (runOnStart)
-            {
-                Begin();
-            }
+            TryAutoWireUI();
+            WireContinueButton();
+            SetContinueInteractable(false);
+            SetStatus("Checking server...");
         }
 
-        public void Begin()
+        private void OnEnable()
         {
-            if (_co != null)
-            {
-                StopCoroutine(_co);
-            }
-
-            _co = StartCoroutine(Run());
+            StartCoroutine(ProbeLoop());
         }
 
-        private IEnumerator Run()
+        private IEnumerator ProbeLoop()
         {
-            if (initialDelaySeconds > 0f)
-            {
-                yield return new WaitForSeconds(initialDelaySeconds);
-            }
-
-            while (true)
+            while (isActiveAndEnabled)
             {
                 yield return ProbeOnce();
 
-                if (retrySeconds <= 0f)
+                if (_healthy && autoAdvanceWhenHealthy && !_transitioned)
                 {
+                    LoadNextScene();
                     yield break;
                 }
 
-                yield return new WaitForSeconds(retrySeconds);
+                yield return new WaitForSeconds(Mathf.Max(0.2f, pollIntervalSeconds));
             }
         }
 
         private IEnumerator ProbeOnce()
         {
-            using var req = EAHttp.Get("/health");
-            var url = req.url;
+            var baseUrl = EAConfig.Client.ApiBaseUrlNormalized();
+            var url = $"{baseUrl}/health";
 
-            SetStatus("API: checking…");
-
+            using var req = EAHttp.CreateGet(url);
             yield return req.SendWebRequest();
 
             if (EAHttp.IsSuccess(req))
             {
-                var body = req.downloadHandler?.text ?? string.Empty;
+                if (!_healthy)
+                {
+                    Debug.Log("[EA] LoginHealthProbe: server ONLINE");
+                }
 
-                // Minimal, robust check: most backends respond with {"ok":true,...}
-                var ok = body.IndexOf("\"ok\":true", StringComparison.OrdinalIgnoreCase) >= 0
-                      || body.IndexOf("\"ok\" : true", StringComparison.OrdinalIgnoreCase) >= 0;
-
-                var msg = ok ? "API: OK" : "API: 200 (unexpected body)";
-                Debug.Log($"[EA] LoginHealthProbe OK {url} => {msg}");
-                SetStatus(msg);
+                _healthy = true;
+                SetStatus("Server: ONLINE");
+                SetContinueInteractable(true);
+                yield break;
             }
-            else
+
+            _healthy = false;
+
+            var code = req.responseCode;
+            var err = req.error ?? "unknown";
+            SetStatus($"Server: OFFLINE ({code})");
+            SetContinueInteractable(false);
+
+            if (EAConfig.Client.verboseNetworkLogging)
             {
-                var code = req.responseCode;
-                var err = req.error ?? "request failed";
-                Debug.LogWarning($"[EA] LoginHealthProbe FAIL {url} => {code} {err}");
-                SetStatus($"API: DOWN ({code})");
+                Debug.LogWarning($"[EA] LoginHealthProbe: health failed code={code} err={err}");
             }
+        }
+
+        public void OnContinuePressed()
+        {
+            if (!_healthy)
+            {
+                Debug.LogWarning("[EA] LoginHealthProbe: Continue pressed while server OFFLINE (ignored)");
+                return;
+            }
+
+            LoadNextScene();
+        }
+
+        private void LoadNextScene()
+        {
+            if (_transitioned)
+            {
+                return;
+            }
+
+            _transitioned = true;
+
+            var scene = string.IsNullOrWhiteSpace(nextSceneName) ? "CharacterSelect" : nextSceneName.Trim();
+            Debug.Log($"[EA] LoginHealthProbe: loading scene '{scene}'");
+            SceneManager.LoadScene(scene, LoadSceneMode.Single);
+        }
+
+        private void TryAutoWireUI()
+        {
+            if (statusText == null)
+            {
+                statusText = FindFirstByNames("EA_StatusText", "LoginStatusText", "StatusText");
+            }
+
+            if (continueButton == null)
+            {
+                continueButton = FindFirstByNames("EA_ContinueButton", "ContinueButton", "LoginContinueButton", "LoginButton");
+            }
+
+            if (continueButton is GameObject go)
+            {
+                _uguiButton = go.GetComponent<Button>();
+            }
+            else if (continueButton is Component c)
+            {
+                _uguiButton = c.GetComponent<Button>();
+            }
+            else if (continueButton is Button b)
+            {
+                _uguiButton = b;
+            }
+        }
+
+        private void WireContinueButton()
+        {
+            if (_wired)
+            {
+                return;
+            }
+
+            if (_uguiButton != null)
+            {
+                _uguiButton.onClick.RemoveListener(OnContinuePressed);
+                _uguiButton.onClick.AddListener(OnContinuePressed);
+                _wired = true;
+            }
+        }
+
+        private void SetContinueInteractable(bool enabled)
+        {
+            if (_uguiButton != null)
+            {
+                _uguiButton.interactable = enabled;
+                return;
+            }
+
+            try
+            {
+                if (continueButton == null)
+                {
+                    return;
+                }
+
+                var t = continueButton.GetType();
+                var prop = t.GetProperty("interactable", BindingFlags.Public | BindingFlags.Instance);
+                if (prop != null && prop.PropertyType == typeof(bool) && prop.CanWrite)
+                {
+                    prop.SetValue(continueButton, enabled);
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[EA] LoginHealthProbe: failed to set continueButton.interactable via reflection: {e.Message}");
+            }
+        }
+
+        private UnityEngine.Object FindFirstByNames(params string[] names)
+        {
+            foreach (var n in names)
+            {
+                if (string.IsNullOrWhiteSpace(n))
+                {
+                    continue;
+                }
+
+                var go = GameObject.Find(n);
+                if (go != null)
+                {
+                    return go;
+                }
+            }
+
+            return null;
         }
 
         private void SetStatus(string s)
         {
             if (statusText == null)
             {
+                if (EAConfig.Client.verboseNetworkLogging)
+                {
+                    Debug.Log($"[EA] LoginHealthProbe: {s}");
+                }
                 return;
             }
 
