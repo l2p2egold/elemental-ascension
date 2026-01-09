@@ -36,6 +36,10 @@ namespace EA.Runtime.Login
 
         private void Awake()
         {
+            #if UNITY_EDITOR || DEVELOPMENT_BUILD
+            UnityEngine.Debug.Log($"[EA_DEBUG_DUMP_PROBE] url={_url} timeout={_timeoutSeconds}");
+            #endif
+
             TryAutoWireUI();
             WireContinueButton();
             SetContinueInteractable(false);
