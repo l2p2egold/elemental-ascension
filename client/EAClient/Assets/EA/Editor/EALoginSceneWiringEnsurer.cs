@@ -98,7 +98,7 @@ public static class EALoginSceneWiringEnsurer
         }
 
         var esGo = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
-        Object.DontDestroyOnLoad(esGo); // harmless in editor; removed on scene reload
+        // EDITOR-SAFE: removed runtime-only call: Object.DontDestroyOnLoad(esGo); // harmless in editor; removed on scene reload
         dirty = true;
     }
 
