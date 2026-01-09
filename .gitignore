@@ -45,3 +45,4 @@ tools/unity_*tests.log
 **/.DS_Store
 node_modules/
 .backup_day7_*/
+.backup_day*/

@@ -1,0 +1,10 @@
+# Repo-wide ownership
+* @l2p2egold
+
+# Higher-signal ownership (kept explicit)
+.github/ @l2p2egold
+scripts/ @l2p2egold
+tools/   @l2p2egold
+server/  @l2p2egold
+client/  @l2p2egold
+infra/   @l2p2egold
