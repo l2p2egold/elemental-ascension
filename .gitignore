@@ -19,7 +19,6 @@
 *.pidb
 *.booproj
 *.svd
-
 # Unity auto-generated meta for ignored folders (keep metas for tracked assets only)
 **/[Ll]ibrary.meta
 **/[Tt]emp.meta
@@ -28,26 +27,21 @@
 **/[Bb]uilds.meta
 **/[Ll]ogs.meta
 **/[Uu]ser[Ss]ettings.meta
-
 # OS
 .DS_Store
 Thumbs.db
-
 # Addressables build cache (if/when enabled)
 Assets/AddressableAssetsData/*/*.bin*
 Assets/AddressableAssetsData/*/*.hash
 Assets/AddressableAssetsData/*/*.json
-
 # Local tooling logs
 tools/*.log
-
 # Local setup logs
 client/*.log
-
 # Unity Test Framework artifacts
 tools/testresults_*.xml
 tools/unity_*tests.log
-
 # macOS
-.DS_Store
 **/.DS_Store
+node_modules/
+.backup_day7_*/
