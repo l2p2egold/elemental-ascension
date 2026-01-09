@@ -1,7 +1,8 @@
 {
   "name": "EA.PlayModeTests",
   "references": [
-    "Assembly-CSharp"
+    "Assembly-CSharp",
+    "EA.Scenes"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
