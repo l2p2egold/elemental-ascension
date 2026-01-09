@@ -116,7 +116,7 @@ TryAutoWireUI();
             var baseUrl = EAConfig.Client.ApiBaseUrlNormalized();
             var url = $"{baseUrl}/health";
 
-            using var req = EAHttp.CreateGet(url);
+            using var req = EAHttp.CreateGet(ResolveHealthUrl(url));
             yield return req.SendWebRequest();
 
             if (EAHttp.IsSuccess(req))
@@ -290,5 +290,39 @@ TryAutoWireUI();
                 Debug.LogWarning($"[EA] LoginHealthProbe: failed to set statusText.text via reflection: {e.Message}");
             }
         }
+
+    private static bool __eaHealthCfgLogged;
+
+    private static string ResolveHealthUrl(string current)
+    {
+        // 1) explicit override via environment variable
+        var env = System.Environment.GetEnvironmentVariable("EA_HEALTH_URL");
+        var resolved = !string.IsNullOrEmpty(env)
+            ? env
+            : (!string.IsNullOrEmpty(current) ? current : "http://127.0.0.1:8080/health");
+
+        if (!__eaHealthCfgLogged)
+        {
+            var envTo = System.Environment.GetEnvironmentVariable("EA_HEALTH_TIMEOUT");
+            UnityEngine.Debug.Log($"[EA_HEALTH_PROBE_CFG] url={resolved} env_timeout={envTo ?? "<null>"}");
+            __eaHealthCfgLogged = true;
+        }
+        return resolved;
     }
+
+    private static int ResolveTimeoutSeconds(int current)
+    {
+        var env = System.Environment.GetEnvironmentVariable("EA_HEALTH_TIMEOUT");
+        if (int.TryParse(env, out var v) && v > 0) return v;
+        return current > 0 ? current : 2;
+    }
+
+    private static float ResolveTimeoutSeconds(float current)
+    {
+        var env = System.Environment.GetEnvironmentVariable("EA_HEALTH_TIMEOUT");
+        if (float.TryParse(env, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) && v > 0f) return v;
+        return current > 0f ? current : 2f;
+    }
+
+}
 }
