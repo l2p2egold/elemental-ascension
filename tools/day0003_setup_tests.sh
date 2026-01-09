@@ -29,7 +29,27 @@ echo "== Day0003: Create PlayMode smoke tests =="
 TEST_DIR="$PROJECT/Assets/EA/Tests/PlayMode"
 mkdir -p "$TEST_DIR"
 
+cat > "/EA.PlayModeTests.asmdef" <<'JSON'
+{
+  "name": "EA.PlayModeTests",
+  "references": [],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
+JSON
+
 cat > "$TEST_DIR/BootstrapSmokeTests.cs" <<'CS'
+#if UNITY_INCLUDE_TESTS
 using System.Collections;
 using NUnit.Framework;
 using UnityEngine;
@@ -62,6 +82,8 @@ namespace EA.Tests.PlayMode
         }
     }
 }
+CS
+#endif
 CS
 
 echo
