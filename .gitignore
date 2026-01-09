@@ -37,3 +37,6 @@ Thumbs.db
 Assets/AddressableAssetsData/*/*.bin*
 Assets/AddressableAssetsData/*/*.hash
 Assets/AddressableAssetsData/*/*.json
+
+# Local tooling logs
+tools/*.log
