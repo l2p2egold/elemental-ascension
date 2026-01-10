@@ -1,5 +1,49 @@
 # Changelog
 
+## [0.3.0](https://github.com/l2p2egold/elemental-ascension/compare/elemental-ascension-v0.2.0...elemental-ascension-v0.3.0) (2026-01-10)
+
+
+### Features
+
+* **foundation:** day0011 character API + Unity wrapper ([#10](https://github.com/l2p2egold/elemental-ascension/issues/10)) ([a32fd3d](https://github.com/l2p2egold/elemental-ascension/commit/a32fd3d6903f1651a52c775c182f8a337f9790ea))
+* **server:** add /health readiness (optional pg/redis) + dev compose ([#38](https://github.com/l2p2egold/elemental-ascension/issues/38)) ([30b541c](https://github.com/l2p2egold/elemental-ascension/commit/30b541c15d9c966b6268b4406d097dc450dff9b4))
+* **server:** delete character endpoint ([#14](https://github.com/l2p2egold/elemental-ascension/issues/14)) ([29b9723](https://github.com/l2p2egold/elemental-ascension/commit/29b9723aaa0c04792b5680dbcac0afaa5df8a860))
+* **server:** dev ports + start:dev ([#39](https://github.com/l2p2egold/elemental-ascension/issues/39)) ([763ea56](https://github.com/l2p2egold/elemental-ascension/commit/763ea5676bd55c250ff1f27c0ea21d1d2cb7dedf))
+* **ui:** day0013 character select api flow ([#12](https://github.com/l2p2egold/elemental-ascension/issues/12)) ([41dce43](https://github.com/l2p2egold/elemental-ascension/commit/41dce43dbbe6729e8d879692be013ec7c4af5690))
+
+
+### Bug Fixes
+
+* **ci:** clear stale Unity lockfile before runs ([#21](https://github.com/l2p2egold/elemental-ascension/issues/21)) ([cf43f2e](https://github.com/l2p2egold/elemental-ascension/commit/cf43f2e8836810ed907f912e1f7bfd6e46fae9dd))
+* **ci:** disable setup-node npm cache on self-hosted ([#20](https://github.com/l2p2egold/elemental-ascension/issues/20)) ([0b3f299](https://github.com/l2p2egold/elemental-ascension/commit/0b3f299138a79c1a30059086a584bfb8bc0bea0c))
+* **ci:** harden checks (install server deps, optional scripts) ([#25](https://github.com/l2p2egold/elemental-ascension/issues/25)) ([544666d](https://github.com/l2p2egold/elemental-ascension/commit/544666d30b0f16692135b8e002a507788df6e48c))
+* **ci:** make lint step optional in checks ([#22](https://github.com/l2p2egold/elemental-ascension/issues/22)) ([48539ae](https://github.com/l2p2egold/elemental-ascension/commit/48539ae69c20d4626a4358bdcec9d629b7f44165))
+* **ci:** make server test step optional in checks ([#24](https://github.com/l2p2egold/elemental-ascension/issues/24)) ([47d9741](https://github.com/l2p2egold/elemental-ascension/commit/47d97419ffe705f680ae549d8d156082c4a3cd4a))
+* **ci:** use npm run lint --if-present in checks ([#23](https://github.com/l2p2egold/elemental-ascension/issues/23)) ([c3853ed](https://github.com/l2p2egold/elemental-ascension/commit/c3853ed559e553b76ec3a2d5fbd6b09f304dcfbb))
+* **client:** set Active Input Handling to Both for playmode tests ([#19](https://github.com/l2p2egold/elemental-ascension/issues/19)) ([74bd8ae](https://github.com/l2p2egold/elemental-ascension/commit/74bd8ae22ab73ca82bd8d96b1403dacdb06f5353))
+* **server:** make tsc build pass ([#11](https://github.com/l2p2egold/elemental-ascension/issues/11)) ([627ce75](https://github.com/l2p2egold/elemental-ascension/commit/627ce75781f806c0d46701e832957753f18c9326))
+
+
+### Chores
+
+* add merge_safe helper ([#27](https://github.com/l2p2egold/elemental-ascension/issues/27)) ([645be53](https://github.com/l2p2egold/elemental-ascension/commit/645be53d786193db55892b9f3865e5749383bbfc))
+* add PR template, security policy, CI concurrency ([#32](https://github.com/l2p2egold/elemental-ascension/issues/32)) ([55e01cb](https://github.com/l2p2egold/elemental-ascension/commit/55e01cbcde3c9561dc6b0d35633b0cfd6f5239ac))
+* **ci:** add required checks contract helper ([#28](https://github.com/l2p2egold/elemental-ascension/issues/28)) ([94ee811](https://github.com/l2p2egold/elemental-ascension/commit/94ee8116fce812537685ab2bea2a9a5bbf7c37ab))
+* **ci:** add self-hosted macOS e2e workflow ([#16](https://github.com/l2p2egold/elemental-ascension/issues/16)) ([2a88f3d](https://github.com/l2p2egold/elemental-ascension/commit/2a88f3d16682823fd82c64fea5df4cefa185357a))
+* **ci:** fix e2e workflow yaml ([#17](https://github.com/l2p2egold/elemental-ascension/issues/17)) ([a0019c0](https://github.com/l2p2egold/elemental-ascension/commit/a0019c00ce027b4d3e4bd5b1acf4b4822c82387a))
+* **ci:** harden e2e runner env ([#18](https://github.com/l2p2egold/elemental-ascension/issues/18)) ([5162b77](https://github.com/l2p2egold/elemental-ascension/commit/5162b77c89712f6c9cb51f10f5c5a06b1fda4ed5))
+* **ci:** include component in release-please PR title ([#8](https://github.com/l2p2egold/elemental-ascension/issues/8)) ([ca2cf1a](https://github.com/l2p2egold/elemental-ascension/commit/ca2cf1a987ee6d8d1cb772e686cb30a2dd27dc9f))
+* **ci:** pin check-run job names ([#30](https://github.com/l2p2egold/elemental-ascension/issues/30)) ([043b41c](https://github.com/l2p2egold/elemental-ascension/commit/043b41c3dc5b973ea471953cfa67f73255a8c3cd))
+* **ci:** wait for check-runs in ci_required_checks ([#34](https://github.com/l2p2egold/elemental-ascension/issues/34)) ([bd69089](https://github.com/l2p2egold/elemental-ascension/commit/bd69089bd6afa59abd5fe8415ca089c65b49a65d))
+* **ci:** wait for green required checks ([#36](https://github.com/l2p2egold/elemental-ascension/issues/36)) ([a94bfa4](https://github.com/l2p2egold/elemental-ascension/commit/a94bfa430b0e9d02d614f585573d53ecf76d944b))
+* harden merge_safe helper ([#29](https://github.com/l2p2egold/elemental-ascension/issues/29)) ([cf1a4d9](https://github.com/l2p2egold/elemental-ascension/commit/cf1a4d931f29a93c6f4c3555682ef35bade18628))
+
+
+### Tests
+
+* **client:** day0014 character api e2e ([#13](https://github.com/l2p2egold/elemental-ascension/issues/13)) ([5e40717](https://github.com/l2p2egold/elemental-ascension/commit/5e40717b5ebbb8be0274a98b46420375ed554585))
+* **client:** fix e2e generic inference ([#15](https://github.com/l2p2egold/elemental-ascension/issues/15)) ([ffe31aa](https://github.com/l2p2egold/elemental-ascension/commit/ffe31aaedfbb8eaefaf9b7c95e4304ab4275d6a8))
+
 ## [0.2.0](https://github.com/l2p2egold/elemental-ascension/compare/elemental-ascension-v0.1.0...elemental-ascension-v0.2.0) (2026-01-09)
 
 ### Features
