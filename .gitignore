@@ -46,3 +46,5 @@ tools/unity_*tests.log
 node_modules/
 .backup_day7_*/
 .backup_day*/
+
+_artifacts/
