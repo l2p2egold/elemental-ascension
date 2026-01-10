@@ -2,28 +2,42 @@ name: e2e
 
 on:
   pull_request:
-    branches: [main]
+    branches:
+      - main
   push:
-    branches: [main]
+    branches:
+      - main
+
+permissions:
+  contents: read
 
 concurrency:
-  group: e2e-${{ github.ref }}
+  group: e2e-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   e2e:
     runs-on: [self-hosted, macOS]
     timeout-minutes: 30
+
+    defaults:
+      run:
+        shell: bash
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - name: Run E2E
-        shell: bash
         run: |
           set -euo pipefail
-          PORT=$((18081 + (RANDOM % 1000)))
+
+          # Pick a free local port reliably (avoids collisions on self-hosted hosts)
+          PORT="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1]); s.close()')"
           echo "Using PORT=$PORT"
+
           PORT="$PORT" ./tools/e2e/run_e2e.sh
 
       - name: Upload Unity logs + results (always)
@@ -33,6 +47,8 @@ jobs:
           name: unity-logs-and-results
           path: |
             tools/unity_compile.log
+            tools/unity_editmode_tests.log
             tools/unity_playmode_tests.log
+            tools/testresults_editmode.xml
             tools/testresults_playmode.xml
           if-no-files-found: warn
