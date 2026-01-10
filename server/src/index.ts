@@ -1,12 +1,17 @@
 import express from 'express';
+import { bootstrap } from './bootstrap.js';
+import { config } from './config.js';
 import cors from 'cors';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CharacterStore, createCharactersRouter } from './v1/characters/index.js';
 import { registerHealth } from './health.js';
+import { registerOpenApi } from './openapi.js';
 
 const app = express();
+bootstrap(app);
 registerHealth(app);
+registerOpenApi(app);
 app.use(cors());
 app.use(express.json());
 
