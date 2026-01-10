@@ -1,15 +1,13 @@
 ## Summary
 
-- What does this change do?
+Describe what this PR changes and why.
 
-## Checklist
+## Verification
 
-- [ ] CI is green
-- [ ] No Unity YAML formatted by Prettier (meta/unity/prefab/asset remain untouched)
-- [ ] Tests executed where applicable (or explicitly skipped with rationale)
+- [ ] CI green: checks / e2e / build
+- [ ] No secrets or credentials added
 - [ ] Docs updated if behavior changed
-- [ ] Performance impact considered (<500MB target, stable FPS targets where relevant)
 
-## Notes / Risk
+## Notes
 
-- Any rollout concerns or follow-ups?
+Anything reviewers should know (risk, follow-ups, rollout).
