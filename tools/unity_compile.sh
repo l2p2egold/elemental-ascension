@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT="${1:-$HOME/dev/elemental-ascension/client/EAClient}"
+PROJECT="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/client/EAClient}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
