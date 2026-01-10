@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   e2e:
-    runs-on: [self-hosted, macOS]
+    runs-on: [self-hosted, macOS, ea-unity6]
     timeout-minutes: 30
 
     defaults:
@@ -30,11 +30,17 @@ jobs:
         with:
           fetch-depth: 1
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
       - name: Run E2E
         run: |
           set -euo pipefail
 
-          # Pick a free local port reliably (avoids collisions on self-hosted hosts)
           PORT="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1]); s.close()')"
           echo "Using PORT=$PORT"
 
