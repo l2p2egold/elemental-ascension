@@ -13,7 +13,7 @@ npm run format:check
 
 if [ -f "server/package.json" ]; then
   echo "[ci] server lint"
-  npm --prefix server run --if-present lint
+  npm --prefix server run lint --if-present
   echo "[ci] server tests"
   npm --prefix server test
 else
