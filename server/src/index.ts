@@ -3,8 +3,10 @@ import cors from 'cors';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CharacterStore, createCharactersRouter } from './v1/characters/index.js';
+import { registerHealth } from './health';
 
 const app = express();
+registerHealth(app);
 app.use(cors());
 app.use(express.json());
 
