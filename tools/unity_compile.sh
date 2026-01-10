@@ -1,6 +1,23 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+
+# --- CI preflight: clear stale Unity lock (Temp/UnityLockfile) ---
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../client/EAClient" && pwd)"
+LOCK_A="$PROJECT_DIR/Temp/UnityLockfile"
+LOCK_B="$PROJECT_DIR/Library/UnityLockfile"
+
+if [[ -f "$LOCK_A" || -f "$LOCK_B" ]]; then
+  if pgrep -f '/Applications/Unity/Hub/Editor/.*/Unity\.app/Contents/MacOS/Unity' >/dev/null; then
+    echo "FAIL: Unity lock file detected and Unity is running. Close Unity and retry."
+    exit 1
+  fi
+  echo "WARN: stale Unity lock file present; removing (no Unity process detected)."
+  rm -f "$LOCK_A" "$LOCK_B" || true
+fi
+# ----------------------------------------------------------------
+
+
 PROJECT="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/client/EAClient}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -30,7 +47,7 @@ echo "Log: $LOG"
 echo
 
 # Compile/import/resolve packages (Unity compiles on startup in batchmode)
-"$UNITY" -batchmode -nographics -quit \
+"$UNITY" --burst-disable-compilation -batchmode -nographics -quit \
   -projectPath "$PROJECT" \
   -executeMethod EAEnsureScenesInBuildRunner.Run \
   -logFile "$LOG" || true
