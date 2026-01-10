@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-UNITY_DIR="${1:-$HOME/dev/elemental-ascension/client/ElementalAscension}"
+UNITY_DIR="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/client/ElementalAscension}"
 
 if [[ ! -d "$UNITY_DIR/Assets" || ! -d "$UNITY_DIR/ProjectSettings" || ! -d "$UNITY_DIR/Packages" ]]; then
   echo "ERROR: Unity project not found at: $UNITY_DIR"
