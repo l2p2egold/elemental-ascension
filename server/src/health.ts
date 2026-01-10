@@ -1,7 +1,6 @@
-import { Pool } from 'pg';
+import * as pg from 'pg';
 import { createClient } from 'redis';
 
-// Keep types loose so this works with your current server setup.
 type AnyApp = {
   get: (path: string, handler: (req: any, res: any) => any) => any;
 };
@@ -32,7 +31,7 @@ async function checkPostgres(databaseUrl?: string): Promise<CheckResult> {
   if (!databaseUrl) return { ok: true, error: 'DATABASE_URL not set (skipped)' };
 
   const t0 = Date.now();
-  const pool = new Pool({
+  const pool = new pg.Pool({
     connectionString: databaseUrl,
     max: 1,
     idleTimeoutMillis: 1000,
