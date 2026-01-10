@@ -8,7 +8,7 @@ LOCK_A="$PROJECT_DIR/Temp/UnityLockfile"
 LOCK_B="$PROJECT_DIR/Library/UnityLockfile"
 
 if [[ -f "$LOCK_A" || -f "$LOCK_B" ]]; then
-  if pgrep -f "/Applications/Unity/Hub/Editor/.*/Unity\.app/Contents/MacOS/Unity" >/dev/null; then
+  if pgrep -f '/Applications/Unity/Hub/Editor/.*/Unity\.app/Contents/MacOS/Unity' >/dev/null; then
     echo "FAIL: Unity lock file detected and Unity is running. Close Unity and retry."
     exit 1
   fi
