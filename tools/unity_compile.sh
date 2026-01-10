@@ -47,7 +47,7 @@ echo "Log: $LOG"
 echo
 
 # Compile/import/resolve packages (Unity compiles on startup in batchmode)
-"$UNITY" -batchmode -nographics -quit \
+"$UNITY" --burst-disable-compilation -batchmode -nographics -quit \
   -projectPath "$PROJECT" \
   -executeMethod EAEnsureScenesInBuildRunner.Run \
   -logFile "$LOG" || true
