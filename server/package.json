@@ -11,11 +11,13 @@
     "start:dev": "tsx watch src/index.ts"
   },
   "dependencies": {
+    "@nestjs/swagger": "^11.2.4",
     "@types/pg": "^8.16.0",
     "cors": "^2.8.5",
     "express": "^4.19.2",
     "pg": "^8.16.3",
-    "redis": "^5.10.0"
+    "redis": "^5.10.0",
+    "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
